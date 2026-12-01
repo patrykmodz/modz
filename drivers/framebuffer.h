@@ -9,7 +9,7 @@ struct framebuffer {
     uint64_t height; /* screen dimension */
     /* number of bytes between the beginning of one row and the beginning of the next */
     uint64_t pitch;
-    uint16_t bpp; /* bits per pixel - how much memory each pixel occupies */
+    uint16_t bpp; /* bits per pixel */
 
     /* describes how colour information is stored inside a pixel
     mask size tells us how many bits a colour channel occupies */
@@ -23,7 +23,7 @@ struct framebuffer {
 
 int framebuffer_init(struct framebuffer *fb);
 
-void framebuffer_put_pixel(struct framebuffer *fb,
+int framebuffer_put_pixel(struct framebuffer *fb,
                             uint64_t x, uint64_t y,
                             uint32_t color);
 
