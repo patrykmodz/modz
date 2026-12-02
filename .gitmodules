@@ -1,0 +1,6 @@
+[submodule "dependencies/limine"]
+	path = dependencies/limine
+	url = https://github.com/limine-bootloader/limine.git
+[submodule "dependencies/limine-protocol"]
+	path = dependencies/limine-protocol
+	url = https://github.com/limine-bootloader/limine-protocol.git
