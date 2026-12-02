@@ -1,4 +1,3 @@
-
 CC = gcc
 LD = ld
 QEMU = qemu-system-x86_64
@@ -17,7 +16,7 @@ CFLAGS = -std=gnu11 \
          -mcmodel=kernel \
          -mgeneral-regs-only \
          -Idependencies/limine-protocol/include \
-         -Idrivers
+         -Idrivers/framebuffer
 
 LDFLAGS = -nostdlib \
           -static \
@@ -33,10 +32,10 @@ all: build/modz.elf
 build:
 	mkdir -p build
 
-build/kernel.o: kernel/kernel.c dependencies/limine-protocol/include/limine.h drivers/framebuffer.h | build
+build/kernel.o: kernel/kernel.c dependencies/limine-protocol/include/limine.h drivers/framebuffer/framebuffer.h | build
 	$(CC) $(CFLAGS) -c $< -o $@
 
-build/framebuffer.o: drivers/framebuffer.c drivers/framebuffer.h | build
+build/framebuffer.o: drivers/framebuffer/framebuffer.c drivers/framebuffer/framebuffer.h | build
 	$(CC) $(CFLAGS) -c $< -o $@
 
 build/modz.elf: $(OBJECTS) kernel/linker.ld
