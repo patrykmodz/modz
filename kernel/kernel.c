@@ -3,6 +3,7 @@
 #include "limine.h"
 #include "framebuffer.h"
 #include "../drivers/display/font.h"
+#include "../drivers/display/console.h"
 
 /* tell Limine where the bootloader request section begins */
 __attribute__((used, section(".limine_requests_start")))
@@ -74,11 +75,13 @@ static int framebuffer_setup(struct framebuffer *fb) {
 static int display_test(struct framebuffer *fb) {
     framebuffer_clear(fb, 0x000000);
 
-    if (font_draw_char(fb, 'a', 100, 100, 0xFFFFFF, 0x000000) != 0 ||
-        font_draw_char(fb, 'b', 120, 100, 0xFFFFFF, 0x000000) != 0 ||
-        font_draw_char(fb, 'c', 140, 100, 0xFFFFFF, 0x000000) != 0) {
-        return -1;
-    }
+    // if (font_draw_char(fb, 'a', 100, 100, 0xFFFFFF, 0x000000) != 0 ||
+    //     font_draw_char(fb, 'b', 120, 100, 0xFFFFFF, 0x000000) != 0 ||
+    //     font_draw_char(fb, 'c', 140, 100, 0xFFFFFF, 0x000000) != 0) {
+    //     return -1;
+    // }
+
+    console_write("modz kernel.");
 
     return 0;
 }
@@ -92,6 +95,10 @@ void kmain(void) {
     struct framebuffer fb;
 
     if (framebuffer_setup(&fb) != 0) {
+        halt_cpu();
+    }
+
+    if (console_init(&fb) != 0) {
         halt_cpu();
     }
 
