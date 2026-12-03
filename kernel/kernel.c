@@ -1,7 +1,8 @@
-
 #include <stdint.h>
+
 #include "limine.h"
 #include "framebuffer.h"
+#include "../drivers/display/font.h"
 
 /* tell Limine where the bootloader request section begins */
 __attribute__((used, section(".limine_requests_start")))
@@ -25,36 +26,34 @@ __attribute__((used, section(".limine_requests_end")))
 static volatile uint64_t limine_requests_end_marker[2] =
     LIMINE_REQUESTS_END_MARKER;
 
-void kmain(void) {
-    /* stop if the bootloader does not support our requested protocol revision */
-    if (!LIMINE_BASE_REVISION_SUPPORTED(limine_base_revision)) {
-        for (;;) {
-            __asm__ volatile ("hlt");
-        }
-    }
+/* stop the processor when the kernel cannot continue */
+static void halt_cpu(void) __attribute__((noreturn));
 
-    /* make sure Limine supplied a usable framebuffer response */
+static void halt_cpu(void) {
+    for (;;) {
+        __asm__ volatile ("hlt");
+    }
+}
+
+/* retrieve and validate the framebuffer provided by Limine */
+static int framebuffer_setup(struct framebuffer *fb) {
     struct limine_framebuffer_response *response =
         framebuffer_request.response;
 
     if (!response || response->framebuffer_count == 0 ||
         !response->framebuffers || !response->framebuffers[0]) {
-        for (;;) {
-            __asm__ volatile ("hlt");
-        }
+        return -1;
     }
 
     struct limine_framebuffer *limine_fb = response->framebuffers[0];
 
     /* only handle RGB framebuffers */
     if (limine_fb->memory_model != LIMINE_FRAMEBUFFER_RGB) {
-        for (;;) {
-            __asm__ volatile ("hlt");
-        }
+        return -1;
     }
 
-    /* translate Limine's framebuffer information into our driver structure */
-    struct framebuffer fb = {
+    /* translate Limine's information into our driver structure */
+    *fb = (struct framebuffer) {
         .address = limine_fb->address,
         .width = limine_fb->width,
         .height = limine_fb->height,
@@ -68,18 +67,38 @@ void kmain(void) {
         .blue_mask_shift = limine_fb->blue_mask_shift
     };
 
-    /* make sure the framebuffer format is supported by our driver */
-    if (framebuffer_init(&fb) != 0) {
-        for (;;) {
-            __asm__ volatile ("hlt");
-        }
+    return framebuffer_init(fb);
+}
+
+/* draw temporary characters to verify the font renderer */
+static int display_test(struct framebuffer *fb) {
+    framebuffer_clear(fb, 0x000000);
+
+    if (font_draw_char(fb, 'a', 100, 100, 0xFFFFFF, 0x000000) != 0 ||
+        font_draw_char(fb, 'b', 120, 100, 0xFFFFFF, 0x000000) != 0 ||
+        font_draw_char(fb, 'c', 140, 100, 0xFFFFFF, 0x000000) != 0) {
+        return -1;
     }
 
-    /* clear the entire screen to black */
-    framebuffer_clear(&fb, 0x000000);
+    return 0;
+}
 
-    /* halt the processor while leaving the framebuffer visible */
-    for (;;) {
-        __asm__ volatile ("hlt");
+void kmain(void) {
+    /* stop if the bootloader does not support our requested protocol revision */
+    if (!LIMINE_BASE_REVISION_SUPPORTED(limine_base_revision)) {
+        halt_cpu();
     }
+
+    struct framebuffer fb;
+
+    if (framebuffer_setup(&fb) != 0) {
+        halt_cpu();
+    }
+
+    if (display_test(&fb) != 0) {
+        halt_cpu();
+    }
+
+    /* leave the framebuffer visible */
+    halt_cpu();
 }
