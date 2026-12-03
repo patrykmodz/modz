@@ -32,10 +32,15 @@ int console_write(const char string[]) {
     }
     for(int i = 0; string[i] != '\0'; i++) {
         char character = string[i];
+        /* check for newline */
         if (string[i] == '\n') {
             cursor_y++;
             cursor_x = 0;
             continue;
+        /* word wrapping */
+        } else if(cursor_x >= console_fb->width / FONT_WIDTH) {
+            cursor_y++;
+            cursor_x = 0;
         }
         if(font_draw_char(console_fb, (uint8_t)character, cursor_x * FONT_WIDTH, cursor_y * FONT_HEIGHT, 0xFFFFFF, 0x000000) != 0) {
             return -1;
