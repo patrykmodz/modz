@@ -23,7 +23,7 @@ LDFLAGS = -nostdlib \
           -z max-page-size=0x1000 \
           -T kernel/linker.ld
 
-OBJECTS = build/kernel.o build/framebuffer.o
+OBJECTS = build/kernel.o build/framebuffer.o build/font.o
 
 .PHONY: all clean limine iso run
 
@@ -36,6 +36,9 @@ build/kernel.o: kernel/kernel.c dependencies/limine-protocol/include/limine.h dr
 	$(CC) $(CFLAGS) -c $< -o $@
 
 build/framebuffer.o: drivers/framebuffer/framebuffer.c drivers/framebuffer/framebuffer.h | build
+	$(CC) $(CFLAGS) -c $< -o $@
+
+build/font.o: drivers/display/font.c drivers/display/font.h drivers/display/font_data.h drivers/framebuffer/framebuffer.h | build
 	$(CC) $(CFLAGS) -c $< -o $@
 
 build/modz.elf: $(OBJECTS) kernel/linker.ld
