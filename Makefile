@@ -23,7 +23,7 @@ LDFLAGS = -nostdlib \
           -z max-page-size=0x1000 \
           -T kernel/linker.ld
 
-OBJECTS = build/kernel.o build/framebuffer.o build/font.o
+OBJECTS = build/kernel.o build/framebuffer.o build/font.o build/console.o
 
 .PHONY: all clean limine iso run
 
@@ -32,13 +32,26 @@ all: build/modz.elf
 build:
 	mkdir -p build
 
-build/kernel.o: kernel/kernel.c dependencies/limine-protocol/include/limine.h drivers/framebuffer/framebuffer.h | build
+build/kernel.o: kernel/kernel.c \
+                dependencies/limine-protocol/include/limine.h \
+                drivers/framebuffer/framebuffer.h | build
 	$(CC) $(CFLAGS) -c $< -o $@
 
-build/framebuffer.o: drivers/framebuffer/framebuffer.c drivers/framebuffer/framebuffer.h | build
+build/framebuffer.o: drivers/framebuffer/framebuffer.c \
+                     drivers/framebuffer/framebuffer.h | build
 	$(CC) $(CFLAGS) -c $< -o $@
 
-build/font.o: drivers/display/font.c drivers/display/font.h drivers/display/font_data.h drivers/framebuffer/framebuffer.h | build
+build/font.o: drivers/display/font.c \
+              drivers/display/font.h \
+              drivers/display/font_data.h \
+              drivers/framebuffer/framebuffer.h | build
+	$(CC) $(CFLAGS) -c $< -o $@
+
+build/console.o: drivers/display/console.c \
+                 drivers/display/console.h \
+                 drivers/display/font.h \
+                 drivers/display/font_data.h \
+                 drivers/framebuffer/framebuffer.h | build
 	$(CC) $(CFLAGS) -c $< -o $@
 
 build/modz.elf: $(OBJECTS) kernel/linker.ld
