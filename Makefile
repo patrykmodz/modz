@@ -23,7 +23,7 @@ LDFLAGS = -nostdlib \
           -z max-page-size=0x1000 \
           -T kernel/linker.ld
 
-OBJECTS = build/kernel.o build/framebuffer.o build/font.o build/console.o
+OBJECTS = build/kernel.o build/framebuffer.o build/font.o build/console.o build/lib.o
 
 .PHONY: all clean limine iso run
 
@@ -52,6 +52,10 @@ build/console.o: drivers/display/console.c \
                  drivers/display/font.h \
                  drivers/display/font_data.h \
                  drivers/framebuffer/framebuffer.h | build
+	$(CC) $(CFLAGS) -c $< -o $@
+
+build/lib.o: lib/uint64_string.c \
+             lib/lib_interface.h | build
 	$(CC) $(CFLAGS) -c $< -o $@
 
 build/modz.elf: $(OBJECTS) kernel/linker.ld
