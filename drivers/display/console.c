@@ -25,3 +25,28 @@ int console_init(struct framebuffer *fb) {
 
     return 0;
 }
+
+int console_write(const char string[]) {
+    if(!console_fb || !string) {
+        return -1;
+    }
+    for(int i = 0; string[i] != '\0'; i++) {
+        char character = string[i];
+        if(font_draw_char(console_fb, (uint8_t)character, cursor_x * FONT_WIDTH, cursor_y * FONT_HEIGHT, 0xFFFFFF, 0x000000) != 0) {
+            return -1;
+        }
+        cursor_x++;
+    }
+    return 0;
+}
+
+/*
+int font_draw_char(struct framebuffer *fb,
+                    uint8_t character,
+                    uint64_t x, uint64_t y,
+                    uint32_t foreground,
+                    uint32_t background);
+
+#define FONT_WIDTH 8
+#define FONT_HEIGHT 16
+*/
