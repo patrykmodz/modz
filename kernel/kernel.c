@@ -4,6 +4,7 @@
 #include "framebuffer.h"
 #include "../drivers/display/font.h"
 #include "../drivers/display/console.h"
+#include "../lib/lib_interface.h"
 
 /* tell Limine where the bootloader request section begins */
 __attribute__((used, section(".limine_requests_start")))
@@ -71,8 +72,8 @@ static int framebuffer_setup(struct framebuffer *fb) {
     return framebuffer_init(fb);
 }
 
-/* draw temporary characters to verify the font renderer */
-static int display_test(struct framebuffer *fb) {
+/* displays useful debug information */
+static int display_debug(struct framebuffer *fb) {
     framebuffer_clear(fb, 0x000000);
 
     // if (font_draw_char(fb, 'a', 100, 100, 0xFFFFFF, 0x000000) != 0 ||
@@ -81,7 +82,25 @@ static int display_test(struct framebuffer *fb) {
     //     return -1;
     // }
 
-    console_write("modz kernel.");
+    console_write("modz kernel.\n\n");
+    console_write("debug info:\n");
+    /*
+    fb->width (uint64_t)
+    fb->height (uint64_t)
+    console_fb->width
+    console_fb->height
+    */
+    char sw[21];
+    char sh[21];
+    uint64_string(fb->width, sw);
+    uint64_string(fb->height, sh);
+
+    /* print screen resolution */
+    console_write("resolution: ");
+    console_write(sw);
+    console_write("x");
+    console_write(sh);
+    console_write("\n");
 
     return 0;
 }
@@ -102,7 +121,7 @@ void kmain(void) {
         halt_cpu();
     }
 
-    if (display_test(&fb) != 0) {
+    if (display_debug(&fb) != 0) {
         halt_cpu();
     }
 
