@@ -22,11 +22,8 @@ struct framebuffer {
 };
 
 int framebuffer_init(struct framebuffer *fb);
-
-int framebuffer_put_pixel(struct framebuffer *fb,
-                            uint64_t x, uint64_t y,
-                            uint32_t color);
-
+int framebuffer_put_pixel(struct framebuffer *fb, uint64_t x, uint64_t y, uint32_t color);
 void framebuffer_clear(struct framebuffer *fb, uint32_t color);
+int framebuffer_fill_rect(struct framebuffer *fb, uint64_t x, uint64_t y, uint64_t width, uint64_t height, uint32_t color);
 
 #endif
