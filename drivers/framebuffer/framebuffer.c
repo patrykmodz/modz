@@ -110,3 +110,39 @@ void framebuffer_clear(struct framebuffer *fb, uint32_t color) {
         }
     }
 }
+
+int framebuffer_fill_rect(struct framebuffer *fb, uint64_t x, uint64_t y, uint64_t width, uint64_t height, uint32_t color) {
+    /* reject invalid framebuffers */
+    if (!fb || !fb->address) {
+        return -1;
+    }
+
+    /* reject empty or oversized rectangles */
+    if (width == 0 || height == 0 ||
+        width > fb->width || height > fb->height) {
+        return -1;
+    }
+
+    /* reject rectangles that extend beyond the framebuffer */
+    if (x > fb->width - width ||
+        y > fb->height - height) {
+        return -1;
+    }
+
+    for (uint64_t row = 0; row < height; row++) {
+        for (uint64_t column = 0; column < width; column++) {
+            if (framebuffer_put_pixel(fb, x + column, y + row, color) != 0) {
+                return -1;
+            }
+        }
+    }
+
+    return 0;
+}
+
+/*
+width == 0
+height == 0
+x > fb->width - width
+y > fb->height - height
+*/
