@@ -1,4 +1,3 @@
-
 CC = gcc
 LD = ld
 QEMU = qemu-system-x86_64
@@ -17,14 +16,15 @@ CFLAGS = -std=gnu11 \
          -mcmodel=kernel \
          -mgeneral-regs-only \
          -Idependencies/limine-protocol/include \
-         -Idrivers
+         -Ilib \
+         -Idrivers/framebuffer
 
 LDFLAGS = -nostdlib \
           -static \
           -z max-page-size=0x1000 \
           -T kernel/linker.ld
 
-OBJECTS = build/kernel.o build/framebuffer.o
+OBJECTS = build/kernel.o build/framebuffer.o build/font.o build/console.o build/lib.o
 
 .PHONY: all clean limine iso run
 
@@ -33,11 +33,41 @@ all: build/modz.elf
 build:
 	mkdir -p build
 
-build/kernel.o: kernel/kernel.c dependencies/limine-protocol/include/limine.h drivers/framebuffer.h | build
+build/kernel.o: kernel/kernel.c \
+                dependencies/limine-protocol/include/limine.h \
+                drivers/framebuffer/framebuffer.h | build
 	$(CC) $(CFLAGS) -c $< -o $@
 
-build/framebuffer.o: drivers/framebuffer.c drivers/framebuffer.h | build
+build/framebuffer.o: drivers/framebuffer/framebuffer.c \
+                     drivers/framebuffer/framebuffer.h | build
 	$(CC) $(CFLAGS) -c $< -o $@
+
+build/font.o: drivers/display/font.c \
+              drivers/display/font.h \
+              drivers/display/font_data.h \
+              drivers/framebuffer/framebuffer.h | build
+	$(CC) $(CFLAGS) -c $< -o $@
+
+build/console.o: drivers/display/console.c \
+                 drivers/display/console.h \
+                 drivers/display/font.h \
+                 drivers/display/font_data.h \
+                 drivers/framebuffer/framebuffer.h | build
+	$(CC) $(CFLAGS) -c $< -o $@
+
+
+
+# lib
+build/lib.o: build/uint64_string.o build/memory.o
+	$(LD) -r -o $@ $^
+
+build/uint64_string.o: lib/uint64_string.c lib/lib_interface.h | build
+	$(CC) $(CFLAGS) -c $< -o $@
+
+build/memory.o: lib/memory.c lib/lib_interface.h | build
+	$(CC) $(CFLAGS) -c $< -o $@
+
+
 
 build/modz.elf: $(OBJECTS) kernel/linker.ld
 	$(LD) $(LDFLAGS) -o $@ $(OBJECTS)
