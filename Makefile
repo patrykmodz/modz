@@ -16,6 +16,7 @@ CFLAGS = -std=gnu11 \
          -mcmodel=kernel \
          -mgeneral-regs-only \
          -Idependencies/limine-protocol/include \
+         -Ilib \
          -Idrivers/framebuffer
 
 LDFLAGS = -nostdlib \
@@ -54,9 +55,19 @@ build/console.o: drivers/display/console.c \
                  drivers/framebuffer/framebuffer.h | build
 	$(CC) $(CFLAGS) -c $< -o $@
 
-build/lib.o: lib/uint64_string.c \
-             lib/lib_interface.h | build
+
+
+# lib
+build/lib.o: build/uint64_string.o build/memory.o
+	$(LD) -r -o $@ $^
+
+build/uint64_string.o: lib/uint64_string.c lib/lib_interface.h | build
 	$(CC) $(CFLAGS) -c $< -o $@
+
+build/memory.o: lib/memory.c lib/lib_interface.h | build
+	$(CC) $(CFLAGS) -c $< -o $@
+
+
 
 build/modz.elf: $(OBJECTS) kernel/linker.ld
 	$(LD) $(LDFLAGS) -o $@ $(OBJECTS)
