@@ -105,6 +105,22 @@ static int display_debug(struct framebuffer *fb) {
     return 0;
 }
 
+static int test_console_scrolling(struct framebuffer *fb) {
+    uint64_t j = 0;
+    for (uint64_t i = 0; i < 1200; i++) {
+        console_write("testing console scrolling");
+        char js[21];
+        uint64_string(j, js);
+        console_write(js);
+        console_write("\n");
+        j++;
+
+        /* small delay here */
+        for(volatile int i = 0; i < 10000000; i++) {}
+    }
+    return 0;
+}
+
 void kmain(void) {
     /* stop if the bootloader does not support our requested protocol revision */
     if (!LIMINE_BASE_REVISION_SUPPORTED(limine_base_revision)) {
@@ -124,6 +140,12 @@ void kmain(void) {
     if (display_debug(&fb) != 0) {
         halt_cpu();
     }
+
+    /*
+    if (test_console_scrolling(&fb) != 0) {
+        halt_cpu();
+    }
+    */
 
     /* leave the framebuffer visible */
     halt_cpu();
