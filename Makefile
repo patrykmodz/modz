@@ -24,7 +24,7 @@ LDFLAGS = -nostdlib \
           -z max-page-size=0x1000 \
           -T kernel/linker.ld
 
-OBJECTS = build/kernel.o build/framebuffer.o build/font.o build/console.o build/lib.o
+OBJECTS = build/kernel.o build/framebuffer.o build/font.o build/console.o build/lib.o build/gdt.o build/gdt_load.o
 
 .PHONY: all clean limine iso run
 
@@ -55,7 +55,12 @@ build/console.o: drivers/display/console.c \
                  drivers/framebuffer/framebuffer.h | build
 	$(CC) $(CFLAGS) -c $< -o $@
 
+# GDT
+build/gdt.o: arch/x86_64/gdt.c arch/x86_64/gdt.h | build
+	$(CC) $(CFLAGS) -c $< -o $@
 
+build/gdt_load.o: arch/x86_64/gdt_load.S | build
+	$(CC) $(CFLAGS) -c $< -o $@
 
 # lib
 build/lib.o: build/uint64_string.o build/memory.o
