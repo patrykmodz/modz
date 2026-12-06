@@ -5,6 +5,7 @@
 #include "../drivers/display/font.h"
 #include "../drivers/display/console.h"
 #include "../lib/lib_interface.h"
+#include "../arch/x86_64/gdt.h"
 
 /* tell Limine where the bootloader request section begins */
 __attribute__((used, section(".limine_requests_start")))
@@ -95,6 +96,7 @@ static int display_debug(struct framebuffer *fb) {
     uint64_string(fb->width, sw);
     uint64_string(fb->height, sh);
 
+
     /* print screen resolution */
     console_write("resolution: ");
     console_write(sw);
@@ -126,6 +128,8 @@ void kmain(void) {
     if (!LIMINE_BASE_REVISION_SUPPORTED(limine_base_revision)) {
         halt_cpu();
     }
+
+    gdt_init();
 
     struct framebuffer fb;
 
