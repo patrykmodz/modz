@@ -1,4 +1,5 @@
 #include "idt.h"
+#include "../kernel/panic.h"
 
 /* exception handler entry points defined in interrupts.S */
 extern void isr0(void);
@@ -65,14 +66,7 @@ static void idt_set_entry(
 
 /* stop execution when the CPU encounters an exception */
 void interrupt_handler(uint64_t vector, uint64_t error_code) {
-    (void)vector;
-    (void)error_code;
-
-    __asm__ volatile ("cli");
-
-    for (;;) {
-        __asm__ volatile ("hlt");
-    }
+    kpanic(vector, error_code);
 }
 
 void idt_init(void) {
