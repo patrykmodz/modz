@@ -6,6 +6,7 @@
 #include "../drivers/display/console.h"
 #include "../lib/lib_interface.h"
 #include "../arch/x86_64/gdt.h"
+#include "../arch/x86_64/idt.h"
 
 /* tell Limine where the bootloader request section begins */
 __attribute__((used, section(".limine_requests_start")))
@@ -130,6 +131,7 @@ void kmain(void) {
     }
 
     gdt_init();
+    idt_init();
 
     struct framebuffer fb;
 
@@ -145,12 +147,5 @@ void kmain(void) {
         halt_cpu();
     }
 
-    /*
-    if (test_console_scrolling(&fb) != 0) {
-        halt_cpu();
-    }
-    */
-
-    /* leave the framebuffer visible */
     halt_cpu();
 }
