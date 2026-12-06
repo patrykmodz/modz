@@ -33,7 +33,8 @@ OBJECTS = build/kernel.o \
           build/gdt_load.o \
           build/idt.o \
           build/idt_load.o \
-          build/interrupts.o
+          build/interrupts.o \
+          build/panic.o \
 
 .PHONY: all clean limine iso run
 
@@ -79,6 +80,11 @@ build/idt_load.o: arch/x86_64/idt_load.S | build
 	$(CC) $(CFLAGS) -c $< -o $@
 
 build/interrupts.o: arch/x86_64/interrupts.S | build
+	$(CC) $(CFLAGS) -c $< -o $@
+
+# kernel panic
+build/panic.o: kernel/panic.c kernel/panic.h \
+               drivers/display/console.h lib/lib_interface.h | build
 	$(CC) $(CFLAGS) -c $< -o $@
 
 # lib
