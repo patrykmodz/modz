@@ -40,9 +40,12 @@ static const char *exception_names[32] = {
 };
 
 /* stop the system and report the exception */
-void kpanic(uint64_t vector, uint64_t error_code) {
+void kpanic(uint64_t vector, uint64_t error_code, uint64_t rip) {
     char vector_string[21];
     char error_string[21];
+    char rip_string[17];
+
+    uint64_hex_string(rip, rip_string);
 
     __asm__ volatile ("cli");
 
@@ -63,6 +66,8 @@ void kpanic(uint64_t vector, uint64_t error_code) {
     console_write(vector_string);
     console_write("\nerror code: ");
     console_write(error_string);
+    console_write("\nrip: 0x");
+    console_write(rip_string);
     console_write("\n\nsystem halted.\n");
 
     for (;;) {
