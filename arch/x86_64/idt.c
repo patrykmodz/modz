@@ -65,8 +65,8 @@ static void idt_set_entry(
 }
 
 /* stop execution when the CPU encounters an exception */
-void interrupt_handler(uint64_t vector, uint64_t error_code) {
-    kpanic(vector, error_code);
+void interrupt_handler(uint64_t vector, uint64_t error_code, uint64_t rip) {
+    kpanic(vector, error_code, rip);
 }
 
 void idt_init(void) {
