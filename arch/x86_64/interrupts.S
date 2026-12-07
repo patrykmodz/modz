@@ -103,9 +103,10 @@ isr_common:
     movq %rsp, %r12
     andq $-16, %rsp
 
-    /* pass the vector and error code to C */
+    /* pass the exception details to C */
     movq 120(%r12), %rdi
     movq 128(%r12), %rsi
+    movq 136(%r12), %rdx
 
     cld
     call interrupt_handler
