@@ -88,10 +88,13 @@ build/panic.o: kernel/panic.c kernel/panic.h \
 	$(CC) $(CFLAGS) -c $< -o $@
 
 # lib
-build/lib.o: build/uint64_string.o build/memory.o
+build/lib.o: build/uint64_string.o build/uint64_hex_string.o build/memory.o
 	$(LD) -r -o $@ $^
 
 build/uint64_string.o: lib/uint64_string.c lib/lib_interface.h | build
+	$(CC) $(CFLAGS) -c $< -o $@
+
+build/uint64_hex_string.o: lib/uint64_hex_string.c lib/lib_interface.h | build
 	$(CC) $(CFLAGS) -c $< -o $@
 
 build/memory.o: lib/memory.c lib/lib_interface.h | build
