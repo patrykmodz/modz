@@ -9,6 +9,9 @@
 /* framebuffer used by the console */
 static struct framebuffer *console_fb = 0;
 
+/* ready for output? */
+static int console_ready = 0;
+
 /* current cursor position, measured in character cells */
 static uint64_t cursor_x = 0;
 static uint64_t cursor_y = 0;
@@ -24,12 +27,13 @@ int console_init(struct framebuffer *fb) {
     /* start at the top-left character cell */
     cursor_x = 0;
     cursor_y = 0;
-
+    console_ready = 1;
+    
     return 0;
 }
 
 int console_write(const char string[]) {
-    if(!console_fb || !string) {
+    if(!console_ready || !string) {
         return -1;
     }
     for(int i = 0; string[i] != '\0'; i++) {
