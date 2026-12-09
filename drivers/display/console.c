@@ -27,8 +27,9 @@ int console_init(struct framebuffer *fb) {
     /* start at the top-left character cell */
     cursor_x = 0;
     cursor_y = 0;
+
     console_ready = 1;
-    
+
     return 0;
 }
 
@@ -95,3 +96,11 @@ int framebuffer_fill_rect(
     uint32_t color
 );
 */
+
+/*
+ * 0 failure
+ * 1 success
+*/
+int console_is_ready(void) {
+    return console_ready;
+}
