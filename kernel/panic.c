@@ -45,30 +45,32 @@ void kpanic(uint64_t vector, uint64_t error_code, uint64_t rip) {
     char error_string[21];
     char rip_string[17];
 
-    uint64_hex_string(rip, rip_string);
-
     __asm__ volatile ("cli");
 
-    console_write("\n\n* KERNEL PANIC *\n\n");
+    if(console_is_ready() != 0) {
+        uint64_hex_string(rip, rip_string);
 
-    if (vector < 32) {
-        console_write("exception: ");
-        console_write((char *)exception_names[vector]);
-        console_write("\n");
-    } else {
-        console_write("exception: Unknown\n");
+        console_write("\n\n* KERNEL PANIC *\n\n");
+
+        if (vector < 32) {
+            console_write("exception: ");
+            console_write((char *)exception_names[vector]);
+            console_write("\n");
+        } else {
+            console_write("exception: Unknown\n");
+        }
+
+        uint64_string(vector, vector_string);
+        uint64_string(error_code, error_string);
+
+        console_write("vector: ");
+        console_write(vector_string);
+        console_write("\nerror code: ");
+        console_write(error_string);
+        console_write("\nrip: 0x");
+        console_write(rip_string);
+        console_write("\n\nsystem halted.\n");
     }
-
-    uint64_string(vector, vector_string);
-    uint64_string(error_code, error_string);
-
-    console_write("vector: ");
-    console_write(vector_string);
-    console_write("\nerror code: ");
-    console_write(error_string);
-    console_write("\nrip: 0x");
-    console_write(rip_string);
-    console_write("\n\nsystem halted.\n");
 
     for (;;) {
         __asm__ volatile ("hlt");
