@@ -1,5 +1,6 @@
 #include "idt.h"
 #include "../kernel/panic.h"
+#include "../../drivers/interrupt/pic.h"
 
 /* exception handler entry points defined in interrupts.S */
 extern void isr0(void);
@@ -91,8 +92,20 @@ static void idt_set_entry(
     idt[vector].reserved = 0;
 }
 
-/* stop execution when the CPU encounters an exception */
+/* acknowledge a hardware interrupt */
+static void irq_handler(uint64_t vector) {
+    uint8_t irq = (uint8_t)(vector - 32);
+
+    pic_send_eoi(irq);
+}
+
+/* dispatch CPU exceptions and hardware interrupts */
 void interrupt_handler(uint64_t vector, uint64_t error_code, uint64_t rip) {
+    if (vector >= 32 && vector <= 47) {
+        irq_handler(vector);
+        return;
+    }
+
     kpanic(vector, error_code, rip);
 }
 
