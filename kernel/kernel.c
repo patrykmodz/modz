@@ -7,6 +7,7 @@
 #include "../lib/lib_interface.h"
 #include "../arch/x86_64/gdt.h"
 #include "../arch/x86_64/idt.h"
+#include "../drivers/interrupt/pic.h"
 
 /* tell Limine where the bootloader request section begins */
 __attribute__((used, section(".limine_requests_start")))
@@ -132,6 +133,7 @@ void kmain(void) {
 
     gdt_init();
     idt_init();
+    pic_init();
 
     struct framebuffer fb;
 
@@ -147,5 +149,7 @@ void kmain(void) {
         halt_cpu();
     }
 
-    halt_cpu();
+    for (;;) {
+        __asm__ volatile ("pause");
+    }
 }
