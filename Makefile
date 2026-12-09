@@ -24,7 +24,18 @@ LDFLAGS = -nostdlib \
           -z max-page-size=0x1000 \
           -T kernel/linker.ld
 
-OBJECTS = build/kernel.o build/framebuffer.o build/font.o build/console.o build/lib.o
+OBJECTS = build/kernel.o \
+          build/framebuffer.o \
+          build/font.o \
+          build/console.o \
+          build/lib.o \
+          build/gdt.o \
+          build/gdt_load.o \
+          build/idt.o \
+          build/idt_load.o \
+          build/interrupts.o \
+          build/pic.o \
+          build/panic.o \
 
 .PHONY: all clean limine iso run
 
@@ -55,16 +66,46 @@ build/console.o: drivers/display/console.c \
                  drivers/framebuffer/framebuffer.h | build
 	$(CC) $(CFLAGS) -c $< -o $@
 
+# GDT
+build/gdt.o: arch/x86_64/gdt.c arch/x86_64/gdt.h | build
+	$(CC) $(CFLAGS) -c $< -o $@
 
+build/gdt_load.o: arch/x86_64/gdt_load.S | build
+	$(CC) $(CFLAGS) -c $< -o $@
+
+# IDT
+build/idt.o: arch/x86_64/idt.c arch/x86_64/idt.h | build
+	$(CC) $(CFLAGS) -c $< -o $@
+
+build/idt_load.o: arch/x86_64/idt_load.S | build
+	$(CC) $(CFLAGS) -c $< -o $@
+
+build/interrupts.o: arch/x86_64/interrupts.S | build
+	$(CC) $(CFLAGS) -c $< -o $@
+
+# PIC
+build/pic.o: drivers/interrupt/pic.c drivers/interrupt/pic.h lib/lib_interface.h | build
+	$(CC) $(CFLAGS) -c $< -o $@
+
+# kernel panic
+build/panic.o: kernel/panic.c kernel/panic.h \
+               drivers/display/console.h lib/lib_interface.h | build
+	$(CC) $(CFLAGS) -c $< -o $@
 
 # lib
-build/lib.o: build/uint64_string.o build/memory.o
+build/lib.o: build/uint64_string.o build/uint64_hex_string.o build/memory.o build/io.o
 	$(LD) -r -o $@ $^
 
 build/uint64_string.o: lib/uint64_string.c lib/lib_interface.h | build
 	$(CC) $(CFLAGS) -c $< -o $@
 
+build/uint64_hex_string.o: lib/uint64_hex_string.c lib/lib_interface.h | build
+	$(CC) $(CFLAGS) -c $< -o $@
+
 build/memory.o: lib/memory.c lib/lib_interface.h | build
+	$(CC) $(CFLAGS) -c $< -o $@
+
+build/io.o: lib/io.c lib/lib_interface.h | build
 	$(CC) $(CFLAGS) -c $< -o $@
 
 

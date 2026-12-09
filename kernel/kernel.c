@@ -5,6 +5,9 @@
 #include "../drivers/display/font.h"
 #include "../drivers/display/console.h"
 #include "../lib/lib_interface.h"
+#include "../arch/x86_64/gdt.h"
+#include "../arch/x86_64/idt.h"
+#include "../drivers/interrupt/pic.h"
 
 /* tell Limine where the bootloader request section begins */
 __attribute__((used, section(".limine_requests_start")))
@@ -95,11 +98,29 @@ static int display_debug(struct framebuffer *fb) {
     uint64_string(fb->width, sw);
     uint64_string(fb->height, sh);
 
+
     /* print screen resolution */
     console_write("resolution: ");
     console_write(sw);
     console_write("x");
     console_write(sh);
+    console_write("\n");
+
+    /* framebuffer */
+    char hex[17];
+    char number[21];
+
+    console_write("\nframebuffer address: ");
+    uint64_hex_string((uint64_t)fb->address, hex);
+    console_write(hex);
+
+    console_write("\nframebuffer height: ");
+    uint64_string(fb->height, number);
+    console_write(number);
+
+    console_write("\nframebuffer pitch: ");
+    uint64_string(fb->pitch, number);
+    console_write(number);
     console_write("\n");
 
     return 0;
@@ -127,6 +148,10 @@ void kmain(void) {
         halt_cpu();
     }
 
+    gdt_init();
+    idt_init();
+    pic_init();
+
     struct framebuffer fb;
 
     if (framebuffer_setup(&fb) != 0) {
@@ -141,12 +166,14 @@ void kmain(void) {
         halt_cpu();
     }
 
-    /*
-    if (test_console_scrolling(&fb) != 0) {
-        halt_cpu();
-    }
-    */
+    // if (test_console_scrolling(&fb) != 0) {
+    //     halt_cpu();
+    // }
 
-    /* leave the framebuffer visible */
-    halt_cpu();
+    pic_unmask_irq(1);
+    __asm__ volatile ("sti");
+
+    for (;;) {
+        __asm__ volatile ("hlt");
+    }
 }

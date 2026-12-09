@@ -9,11 +9,15 @@
 /* framebuffer used by the console */
 static struct framebuffer *console_fb = 0;
 
+/* ready for output? */
+static int console_ready;
+
 /* current cursor position, measured in character cells */
 static uint64_t cursor_x = 0;
 static uint64_t cursor_y = 0;
 
 int console_init(struct framebuffer *fb) {
+    console_ready = 0;
     /* reject an invalid framebuffer */
     if (fb == 0 || fb->address == 0) {
         return -1;
@@ -25,11 +29,13 @@ int console_init(struct framebuffer *fb) {
     cursor_x = 0;
     cursor_y = 0;
 
+    console_ready = 1;
+
     return 0;
 }
 
 int console_write(const char string[]) {
-    if(!console_fb || !string) {
+    if(!console_ready || !string) {
         return -1;
     }
     for(int i = 0; string[i] != '\0'; i++) {
@@ -91,3 +97,11 @@ int framebuffer_fill_rect(
     uint32_t color
 );
 */
+
+/*
+ * 0 failure
+ * 1 success
+*/
+int console_is_ready(void) {
+    return console_ready;
+}
