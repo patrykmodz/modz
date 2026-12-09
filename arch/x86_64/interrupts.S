@@ -30,6 +30,22 @@
 .global isr29
 .global isr30
 .global isr31
+.global isr32
+.global isr33
+.global isr34
+.global isr35
+.global isr36
+.global isr37
+.global isr38
+.global isr39
+.global isr40
+.global isr41
+.global isr42
+.global isr43
+.global isr44
+.global isr45
+.global isr46
+.global isr47
 
 .extern interrupt_handler
 
@@ -80,6 +96,23 @@ ISR_NO_ERROR 28
 ISR_ERROR 29
 ISR_ERROR 30
 ISR_NO_ERROR 31
+/* hardware IRQs */
+ISR_NO_ERROR 32
+ISR_NO_ERROR 33
+ISR_NO_ERROR 34
+ISR_NO_ERROR 35
+ISR_NO_ERROR 36
+ISR_NO_ERROR 37
+ISR_NO_ERROR 38
+ISR_NO_ERROR 39
+ISR_NO_ERROR 40
+ISR_NO_ERROR 41
+ISR_NO_ERROR 42
+ISR_NO_ERROR 43
+ISR_NO_ERROR 44
+ISR_NO_ERROR 45
+ISR_NO_ERROR 46
+ISR_NO_ERROR 47
 
 isr_common:
     /* save general-purpose registers */
