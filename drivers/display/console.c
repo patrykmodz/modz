@@ -10,13 +10,14 @@
 static struct framebuffer *console_fb = 0;
 
 /* ready for output? */
-static int console_ready = 0;
+static int console_ready;
 
 /* current cursor position, measured in character cells */
 static uint64_t cursor_x = 0;
 static uint64_t cursor_y = 0;
 
 int console_init(struct framebuffer *fb) {
+    console_ready = 0;
     /* reject an invalid framebuffer */
     if (fb == 0 || fb->address == 0) {
         return -1;
