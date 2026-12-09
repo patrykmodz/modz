@@ -1,13 +1,13 @@
 #include <stdint.h>
 
 /* read a byte from an x86 I/O port */
-static uint8_t inb(uint16_t port) {
+uint8_t inb(uint16_t port) {
     uint8_t value;
     __asm__ volatile ("inb %1, %0" : "=a"(value) : "Nd"(port));
     return value;
 }
 
 /* write a byte to an x86 I/O port */
-static void outb(uint16_t port, uint8_t value) {
+void outb(uint16_t port, uint8_t value) {
     __asm__ volatile ("outb %0, %1" : : "a"(value), "Nd"(port));
 }
